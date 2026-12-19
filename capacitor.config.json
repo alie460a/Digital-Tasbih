@@ -1,0 +1,11 @@
+{
+  "appId": "com.tasbih.digital",
+  "appName": "Digital Tasbih",
+  "webDir": "www",
+  "backgroundColor": "#07090d",
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css"
+    }
+  }
+}
