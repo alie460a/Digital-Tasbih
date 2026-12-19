@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tasbih Admin</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:dark;--bg:#07090d;--card:#0f1612;--line:#1d2a26;--ink:#eef3ee;--mute:#8a968f;--gold:#e9c46a;--mint:#7fe3b5;--red:#ff8a8a}
+*{box-sizing:border-box}
+body{margin:0 auto;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,Segoe UI,Arial,sans-serif;padding:16px;max-width:720px}
+h1{font-size:22px;margin:4px 0 12px;color:var(--gold)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+label{display:block;font-size:13px;color:var(--mute);margin:8px 0 3px}
+input[type=text],input[type=email],input[type=password],input[type=date],input[type=url],input[type=number],textarea{width:100%;padding:9px 10px;font:inherit;background:#0a0f0c;color:var(--ink);border:1px solid var(--line);border-radius:10px}
+textarea{resize:vertical;min-height:54px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:#16201b;color:var(--ink);padding:9px 14px}
+button.pri{background:#1d3a2d;border-color:var(--mint);color:var(--mint)}
+button.del{color:var(--red)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+#st{margin:8px 0;min-height:22px;color:var(--mint)}#st.err{color:var(--red)}
+.chk{display:flex;align-items:center;gap:8px;margin-top:10px}.chk input{width:auto}
+.hint{font-size:13px;color:var(--mute);margin:6px 0 0}
+.top{display:flex;justify-content:space-between;align-items:center}
+</style>
+</head>
+<body>
+<div class="top"><h1>Tasbih Admin: offers and ads</h1><button id="out" hidden>Sign out</button></div>
+<div id="st"></div>
+
+<div class="card" id="login" hidden>
+  <label for="em">Admin email</label><input type="email" id="em" autocomplete="username">
+  <label for="pw">Password</label><input type="password" id="pw" autocomplete="current-password">
+  <div class="bar"><button class="pri" id="in">Sign in</button></div>
+</div>
+
+<div id="panel" hidden>
+  <p class="hint">The app shows active ads one by one. Save an ad and it goes live in every app within a minute. Delete removes it for everyone.</p>
+  <div id="ads"></div>
+  <div class="bar"><button id="add">+ New ad</button></div>
+</div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,getDocs,addDoc,setDoc,doc,deleteDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* PASTE YOUR FIREBASE WEB APP CONFIG HERE (Project settings > Your apps > Web app) */
+const firebaseConfig={
+  apiKey:"AIzaSyBemJLMMyMaZHXZ3deQJYluRb7k-v8_bWQ",
+  authDomain:"digital-tasbih-cda0f.firebaseapp.com",
+  projectId:"digital-tasbih-cda0f"
+};
+
+const $=id=>document.getElementById(id);
+const st=(m,e)=>{$("st").textContent=m;$("st").className=e?"err":""};
+if(firebaseConfig.apiKey==="YOUR_API_KEY"){st("Open src/admin/index.html and paste your Firebase config first.",1)}
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+let ads=[];
+
+onAuthStateChanged(auth,u=>{
+  $("login").hidden=!!u;$("panel").hidden=!u;$("out").hidden=!u;
+  if(u){st("Signed in as "+u.email);load()}else if(firebaseConfig.apiKey!=="YOUR_API_KEY")st("Please sign in.");
+});
+$("in").onclick=async()=>{
+  try{await signInWithEmailAndPassword(auth,$("em").value.trim(),$("pw").value)}
+  catch(e){st("Sign in failed: wrong email or password.",1)}
+};
+$("out").onclick=()=>signOut(auth);
+
+async function load(){
+  try{
+    const s=await getDocs(collection(db,"ads"));
+    ads=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order||0)-(b.order||0));
+    draw();
+  }catch(e){st("Could not load ads: "+e.code,1)}
+}
+function field(a,k,label,o={}){
+  const w=document.createElement("div"),l=document.createElement("label");l.textContent=label;
+  const i=document.createElement(o.area?"textarea":"input");if(!o.area)i.type=o.type||"text";
+  if(o.rtl)i.dir="rtl";i.value=a[k]??"";i.oninput=()=>{a[k]=i.value};
+  w.append(l,i);return w;
+}
+function draw(){
+  const box=$("ads");box.innerHTML="";
+  if(!ads.length){const p=document.createElement("p");p.className="hint";p.textContent="No ads yet. Press + New ad.";box.appendChild(p)}
+  ads.forEach((a,n)=>{
+    const c=document.createElement("div");c.className="card";
+    c.append(field(a,"tag","Label (small gold tag)"),
+      field(a,"text","Offer text (English)",{area:1}),
+      field(a,"textUr","Offer text (Urdu)",{area:1,rtl:1}));
+    const r=document.createElement("div");r.className="row";
+    r.append(field(a,"btn","Button text (English)"),field(a,"btnUr","Button text (Urdu)",{rtl:1}));c.appendChild(r);
+    c.appendChild(field(a,"link","Link (must start with https://)",{type:"url"}));
+    const pw=document.createElement("div"),pl=document.createElement("label");pl.textContent="Picture (optional)";
+    const pv=document.createElement("img");pv.style.cssText="display:block;max-width:100%;max-height:170px;border-radius:10px;margin:6px 0";pv.alt="";pv.hidden=!a.img;pv.src=a.img||"";
+    const pf=document.createElement("input");pf.type="file";pf.accept="image/*";
+    pf.onchange=async()=>{const f=pf.files[0];if(!f)return;try{a.img=await shrink(f);pv.src=a.img;pv.hidden=false;st("Picture ready. Press Save and publish.")}catch(e){st("Could not read that picture.",1)}};
+    const pr=document.createElement("button");pr.textContent="Remove picture";pr.style.marginTop="6px";pr.onclick=()=>{a.img="";pv.hidden=true;pf.value="";st("Picture removed. Press Save and publish.")};
+    pw.append(pl,pv,pf,pr);c.appendChild(pw);
+    const r2=document.createElement("div");r2.className="row";
+    r2.append(field(a,"end","Hide after this date (optional)",{type:"date"}),field(a,"order","Order (1 shows first)",{type:"number"}));c.appendChild(r2);
+    const k=document.createElement("label");k.className="chk";
+    const cb=document.createElement("input");cb.type="checkbox";cb.checked=a.active!==false;cb.onchange=()=>{a.active=cb.checked};
+    k.append(cb,document.createTextNode(" Active (shown in the app)"));c.appendChild(k);
+    const bar=document.createElement("div");bar.className="bar";
+    const sv=document.createElement("button");sv.className="pri";sv.textContent="Save and publish";sv.onclick=()=>save(a,sv);
+    const d=document.createElement("button");d.className="del";d.textContent="Delete";
+    let armed=false;d.onclick=()=>{if(!armed){armed=true;d.textContent="Tap again to delete";setTimeout(()=>{armed=false;d.textContent="Delete"},2500);return}remove(a,n)};
+    bar.append(sv,d);c.appendChild(bar);box.appendChild(c);
+  });
+}
+function shrink(file){return new Promise((res,rej)=>{
+  const u=URL.createObjectURL(file),i=new Image();
+  i.onload=()=>{const k=Math.min(1,800/Math.max(i.width,i.height)),c=document.createElement("canvas");
+    c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);
+    const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);
+    let q=.8,d=c.toDataURL("image/jpeg",q);while(d.length>250000&&q>.4){q-=.1;d=c.toDataURL("image/jpeg",q)}
+    d.length>900000?rej():res(d)};
+  i.onerror=()=>rej();i.src=u})}
+async function save(a,btn){
+  const link=(a.link||"").trim();
+  if(link&&!/^https?:\/\//i.test(link)){st("The link must start with https://",1);return}
+  if(!(a.text||"").trim()&&!(a.textUr||"").trim()){st("Write the offer text first.",1);return}
+  const img=a.img||"";
+  if(img&&!/^data:image\/(jpeg|png|webp|gif);base64,/i.test(img)&&!/^https:\/\//i.test(img)){st("The picture is not valid. Choose it again.",1);return}
+  const data={img,tag:a.tag||"Special offer",text:a.text||"",textUr:a.textUr||"",btn:a.btn||"",btnUr:a.btnUr||"",link,end:a.end||"",order:Number(a.order)||0,active:a.active!==false};
+  btn.disabled=true;st("Saving…");
+  try{
+    if(a.id)await setDoc(doc(db,"ads",a.id),data);else{const r=await addDoc(collection(db,"ads"),data);a.id=r.id}
+    Object.assign(a,data);st("Saved ✓ It is live in the app now.");
+  }catch(e){st(e.code==="permission-denied"?"Not allowed. This account is not the admin email set in firestore.rules.":"Error: "+e.code,1)}
+  btn.disabled=false;
+}
+async function remove(a,n){
+  try{if(a.id)await deleteDoc(doc(db,"ads",a.id));ads.splice(n,1);draw();st("Deleted ✓")}
+  catch(e){st(e.code==="permission-denied"?"Not allowed for this account.":"Error: "+e.code,1)}
+}
+$("add").onclick=()=>{ads.push({tag:"Special offer",text:"",textUr:"",btn:"View",btnUr:"دیکھیں",link:"",end:"",order:ads.length+1,active:true});draw();window.scrollTo(0,document.body.scrollHeight)};
+</script>
+</body>
+</html>

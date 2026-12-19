@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Digital Tasbih</title>
+<meta name="claude:search" content="A dark digital tasbih counter in English and Urdu with 130 azkar and the 99 Names of Allah. Each tap grows a real-looking flower in a garden, or fills a heart for istighfar. Tap anywhere on the screen to count. You can add your own azkar and delete any of them. A bottom banner with an optional picture shows rotating special offers that the owner can update remotely; tapping it opens a scrollable page listing all offers. The backdrop can be changed between night, dawn, day, sunset and forest, and the target is editable.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Nastaliq+Urdu&family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07090d;--ink:#eef3ee;--mute:#8a968f;--line:#1d2a26;--gold:#e9c46a;--mint:#7fe3b5;--panel:#0d1210;color-scheme:dark;box-sizing:border-box;padding-top:var(--safe-area-inset-top,env(safe-area-inset-top,0px));padding-bottom:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:var(--safe-area-inset-top,env(safe-area-inset-top,0px))}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:"Cormorant Garamond",Georgia,serif;overflow:hidden}
+.app{height:100%;display:flex;flex-direction:column;max-width:520px;margin:0 auto}
+.stage{flex:1 1 46%;position:relative;min-height:0;overflow:hidden;transition:background .6s}
+.ground{position:absolute;left:0;right:0;bottom:0;height:11%;background:linear-gradient(#2c6b3f,#12301d)}
+.heart{position:absolute;left:50%;top:50%;width:min(60%,40vh);transform:translate(-50%,-50%);transition:transform .15s}
+.stage.pulse .heart{transform:translate(-50%,-50%) scale(1.07)}
+.flowers{position:absolute;inset:0;pointer-events:none}
+.fl{position:absolute;animation:bloom .6s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes bloom{from{transform:scale(0) rotate(-90deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+.gf{position:absolute;bottom:6%;transform-origin:50% 100%;animation:sway 4s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.st{stroke-dasharray:130;stroke-dashoffset:130;animation:gr .9s ease-out forwards}
+@keyframes gr{to{stroke-dashoffset:0}}
+.lf{opacity:0;animation:fi .5s .5s forwards}
+@keyframes fi{to{opacity:1}}
+.hd{transform-box:fill-box;transform-origin:center;transform:scale(0);animation:op .8s .8s cubic-bezier(.2,1.5,.4,1) forwards}
+@keyframes op{to{transform:scale(1)}}
+.app{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.ad{flex:none;display:flex;align-items:center;gap:10px;margin:0 12px 8px;padding:8px 12px;min-height:48px;border:1px solid #e9c46a55;border-radius:14px;background:linear-gradient(90deg,#1c1a0e,#10201a);color:var(--ink)}
+.ad[hidden]{display:none}
+.ad{cursor:pointer}
+.ad .th{flex:none;width:40px;height:40px;border-radius:10px;object-fit:cover}
+.oc .oi{display:block;width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-bottom:10px}
+.page{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;max-width:520px;margin:0 auto;padding-top:var(--safe-area-inset-top,env(safe-area-inset-top,0px))}
+.page[hidden]{display:none}
+.pgh{flex:none;display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.pgh b{font-size:20px;font-weight:600;color:var(--gold)}
+.pgh button{border:1px solid var(--line);background:#121a16;color:var(--ink);border-radius:12px;padding:6px 14px;font-size:16px}
+.pgl{flex:1;overflow-y:auto;padding:14px 14px calc(18px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));-webkit-overflow-scrolling:touch}
+.oc{background:linear-gradient(135deg,#1c1a0e,#10201a);border:1px solid #e9c46a44;border-radius:16px;padding:14px;margin-bottom:12px}
+.oc .tg{display:inline-block;margin-bottom:6px;font-size:12px;font-weight:600;color:#07090d;background:var(--gold);border-radius:8px;padding:2px 8px}
+.oc p{margin:6px 0}
+.o1{font-size:19px;line-height:1.35}
+.o2{font-family:"Noto Nastaliq Urdu",serif;direction:rtl;font-size:17px;line-height:2;color:#e3ebe5}
+.od{font-size:14px;color:var(--mute)}
+.ob{display:inline-block;margin-top:8px;border:1px solid var(--mint);color:var(--mint);border-radius:12px;padding:8px 16px;text-decoration:none;font-size:17px}
+.empty{text-align:center;color:var(--mute);margin-top:40px;font-size:18px}
+.ad .tg{flex:none;font-size:12px;font-weight:600;color:#07090d;background:var(--gold);border-radius:8px;padding:2px 8px}
+.ad .tx{flex:1;font-size:15px;line-height:1.25}
+.ad .bt{flex:none;border:1px solid var(--mint);color:var(--mint);border-radius:12px;padding:4px 10px;font-size:14px}
+.ta{width:100%;margin:6px 0;padding:10px;font:inherit;font-size:18px;border-radius:12px;border:1px solid var(--line);background:#0a0f0c;color:var(--ink);resize:none}
+.ta.ar-in{font-family:Amiri,serif;font-size:22px}
+.card .chk{display:flex;gap:8px;align-items:center;margin:8px 0;font-size:17px}
+.card .chk input{width:auto;margin:0}
+#sh3 .card{overflow-y:auto}
+.row{display:flex;align-items:stretch}
+.row .it{width:auto;flex:1}
+.del{flex:none;width:44px;background:none;border:0;border-bottom:1px solid var(--line);color:var(--mute);font-size:16px}
+.del.arm{color:#ff8a8a;width:76px}
+.row2{display:flex;gap:8px;margin-bottom:8px}
+.row2 .go{font-size:16px;padding:8px}
+.bf{position:absolute;left:-30px;width:26px;height:20px;animation:fly var(--d) linear forwards;pointer-events:none}
+.bf svg{animation:flap .22s ease-in-out infinite alternate}
+@keyframes fly{0%{transform:translate(0,0)}25%{transform:translate(calc(var(--w)*.25),-28px)}50%{transform:translate(calc(var(--w)*.5),18px)}75%{transform:translate(calc(var(--w)*.75),-24px)}100%{transform:translate(calc(var(--w) + 40px),8px)}}
+@keyframes flap{to{transform:scaleX(.3)}}
+.pur{position:absolute;left:10px;top:10px;font-size:15px;background:#000a;border-radius:16px;padding:4px 12px;color:#cfd8d2}
+.pur b{color:var(--mint);font-size:19px;font-weight:600}
+.top-btns{position:absolute;right:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:62%}
+.top-btns button{background:#000b;border:1px solid #ffffff22;color:var(--ink);border-radius:16px;padding:4px 11px;font:inherit;font-size:15px;cursor:pointer}
+.panel{flex:1 1 54%;min-height:0;background:var(--panel);border-top:1px solid var(--line);display:flex;flex-direction:column;padding:8px 14px 10px;gap:6px}
+.zikr{text-align:center;max-height:34%;overflow-y:auto}
+.ar{font-family:Amiri,serif;font-size:clamp(22px,4.2vh,30px);line-height:1.4;color:var(--gold)}
+.tr{font-size:16px;color:#c9d3cd;line-height:1.3}
+.tr.ur{font-family:"Noto Nastaliq Urdu",serif;direction:rtl;font-size:15px;line-height:1.9}
+.mid{flex:1;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:0}
+.num{flex:1;text-align:center}
+.num .c{font-size:clamp(50px,11vh,88px);font-weight:600;line-height:1}
+.num .t{font-size:16px;color:var(--mute)}
+.side{display:flex;flex-direction:column;gap:8px}
+button{font:inherit;cursor:pointer}
+.side button{width:56px;height:42px;border-radius:12px;border:1px solid var(--line);background:#121a16;color:var(--ink);font-size:15px}
+.tap{width:clamp(92px,16vh,124px);height:clamp(92px,16vh,124px);border-radius:50%;border:2px solid var(--mint);background:radial-gradient(circle at 40% 35%,#1f3d31,#0d1a14);color:var(--mint);font-size:18px;box-shadow:0 0 24px #7fe3b533;user-select:none;touch-action:manipulation}
+.tap:active{transform:scale(.94);background:#244b3b}
+.nav{display:flex;gap:8px}
+.nav button{border:1px solid var(--line);background:#121a16;color:var(--ink);border-radius:14px;padding:8px 14px;font-size:17px}
+.nav .lib{flex:1;border-color:var(--gold);color:var(--gold)}
+.sheet{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:9}
+.sheet.show{display:flex}
+.card{width:100%;max-width:520px;max-height:82vh;display:flex;flex-direction:column;background:#0f1612;border:1px solid var(--line);border-radius:20px 20px 0 0;padding:18px 16px calc(18px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}
+.card h3{margin:0 0 10px;font-size:22px;font-weight:600}
+.pre{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.pre button,.go{font-size:20px;padding:10px;border-radius:12px;border:1px solid var(--line);background:#16201b;color:var(--ink)}
+.pre button.on{border-color:var(--mint);color:var(--mint)}
+.card input{width:100%;margin:10px 0;padding:11px;font:inherit;font-size:19px;border-radius:12px;border:1px solid var(--line);background:#0a0f0c;color:var(--ink)}
+.go{width:100%;background:#1d3a2d;border-color:var(--mint)}
+.list{overflow-y:auto;flex:1}
+.it{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 4px;color:var(--ink)}
+.it.on{background:#16201b}
+.it .a{font-family:Amiri,serif;font-size:24px;color:var(--gold);direction:rtl;text-align:right;line-height:1.4}
+.it .e{font-size:15px;color:#aab6af}
+.it .n{color:var(--mute);font-size:13px}
+.toast{position:absolute;left:50%;top:40%;transform:translateX(-50%);font-size:24px;color:var(--gold);opacity:0;pointer-events:none;text-shadow:0 0 12px #000;white-space:nowrap}
+.toast.show{animation:tst 1.8s ease both}
+@keyframes tst{0%{opacity:0}15%,70%{opacity:1}100%{opacity:0}}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <section class="stage" id="stage">
+    <div class="ground" id="ground"></div>
+    <svg class="heart" id="heart" viewBox="0 0 100 100" aria-label="Heart">
+      <defs>
+        <clipPath id="hc"><path d="M50 88C12 60 6 32 25 19 38 11 50 20 50 29 50 20 62 11 75 19 94 32 88 60 50 88Z"/></clipPath>
+        <linearGradient id="gf" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2fbf8a"/><stop offset=".6" stop-color="#b9f6d9"/><stop offset="1" stop-color="#fffbe8"/></linearGradient>
+        <radialGradient id="gd" cx=".4" cy=".3"><stop offset="0" stop-color="#2a1d22"/><stop offset="1" stop-color="#0c0809"/></radialGradient>
+      </defs>
+      <path d="M50 88C12 60 6 32 25 19 38 11 50 20 50 29 50 20 62 11 75 19 94 32 88 60 50 88Z" fill="url(#gd)" stroke="#3a2a30"/>
+      <g clip-path="url(#hc)"><rect id="fill" x="0" y="90" width="100" height="100" fill="url(#gf)"/></g>
+      <path id="outline" d="M50 88C12 60 6 32 25 19 38 11 50 20 50 29 50 20 62 11 75 19 94 32 88 60 50 88Z" fill="none" stroke="#e9c46a" stroke-width=".8"/>
+    </svg>
+    <div class="flowers" id="flowers"></div>
+    <div class="pur"><span id="purL"></span> <b id="pct">0%</b></div>
+    <div class="top-btns"><button id="lang"></button><button id="scene"></button><button id="bgb"></button></div>
+    <div class="toast" id="toast"></div>
+  </section>
+
+  <section class="panel">
+    <div class="zikr"><div class="ar" id="ar"></div><div class="tr ur" id="ur"></div><div class="tr" id="en"></div></div>
+    <div class="mid">
+      <div class="side"><button id="edit"></button><button id="rst"></button></div>
+      <div class="num"><div class="c" id="cnt">0</div><div class="t" id="tgt"></div></div>
+      <button class="tap" id="tap"></button>
+    </div>
+    <div class="nav"><button id="prev" aria-label="Previous">‹</button><button class="lib" id="libb"></button><button id="next" aria-label="Next">›</button></div>
+  </section>
+  <div id="ad" class="ad" hidden></div>
+</div>
+
+<div class="page" id="pg" hidden>
+  <div class="pgh"><button id="pgb"></button><b id="pgt"></b></div>
+  <div class="pgl" id="pgl"></div>
+</div>
+<div class="sheet" id="sh1"><div class="card">
+  <h3 id="eh"></h3>
+  <div class="pre" id="pre"></div>
+  <input id="cust" type="number" min="1" max="100000" inputmode="numeric" placeholder="Custom number">
+  <button class="go" id="save"></button>
+</div></div>
+<div class="sheet" id="sh2"><div class="card">
+  <h3 id="lh"></h3>
+  <div class="row2"><button class="go" id="addb"></button><button class="go" id="rest"></button></div>
+  <input id="q" type="search" placeholder="Search…">
+  <div class="list" id="list"></div>
+</div></div>
+<div class="sheet" id="sh3"><div class="card">
+  <h3 id="ah"></h3>
+  <textarea id="fa" class="ta ar-in" dir="rtl" rows="2" placeholder="العربية"></textarea>
+  <textarea id="fu" class="ta" dir="rtl" rows="2" placeholder="اردو ترجمہ"></textarea>
+  <textarea id="fe" class="ta" rows="2" placeholder="English meaning"></textarea>
+  <input id="ft" type="number" min="1" max="100000" inputmode="numeric" placeholder="Target (default 33)">
+  <label class="chk"><input type="checkbox" id="fh"><span id="fhl"></span></label>
+  <button class="go" id="asave"></button>
+</div></div>
+
+<script>
+const R=`سُبْحَانَ اللّٰهِ|اللہ پاک ہے|Glory be to Allah|33
+اَلْحَمْدُ لِلّٰهِ|تمام تعریفیں اللہ کے لیے ہیں|All praise is for Allah|33
+اَللّٰهُ أَكْبَرُ|اللہ سب سے بڑا ہے|Allah is the Greatest|34
+لَا إِلٰهَ إِلَّا اللّٰهُ|اللہ کے سوا کوئی معبود نہیں|There is no god but Allah|100
+أَسْتَغْفِرُ اللّٰهَ|میں اللہ سے معافی مانگتا ہوں|I seek forgiveness from Allah|100|1
+أَسْتَغْفِرُ اللّٰهَ الْعَظِيمَ الَّذِي لَا إِلٰهَ إِلَّا هُوَ الْحَيَّ الْقَيُّومَ وَأَتُوبُ إِلَيْهِ|میں عظمت والے اللہ سے معافی مانگتا ہوں جس کے سوا کوئی معبود نہیں، جو زندہ اور قائم ہے، اور اسی کی طرف توبہ کرتا ہوں|I seek forgiveness from Allah the Magnificent, none has the right to be worshipped but He, the Ever-Living, the Sustainer, and I repent to Him|100|1
+رَبِّ اغْفِرْ لِي وَتُبْ عَلَيَّ|اے میرے رب! مجھے بخش دے اور میری توبہ قبول فرما|My Lord, forgive me and accept my repentance|100|1
+سُبْحَانَ اللّٰهِ وَبِحَمْدِهِ|اللہ پاک ہے اور اسی کی تعریف ہے|Glory and praise be to Allah|100
+سُبْحَانَ اللّٰهِ الْعَظِيمِ|عظمت والا اللہ پاک ہے|Glory be to Allah the Magnificent|100
+لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللّٰهِ|گناہ سے بچنے کی طاقت اور نیکی کی قوت اللہ ہی سے ہے|There is no power nor might except with Allah|100
+حَسْبُنَا اللّٰهُ وَنِعْمَ الْوَكِيلُ|ہمیں اللہ کافی ہے اور وہ بہترین کارساز ہے|Allah is enough for us, the best Disposer of affairs|100
+اَللّٰهُمَّ صَلِّ عَلٰى مُحَمَّدٍ|اے اللہ! محمد ﷺ پر درود بھیج|O Allah, send blessings upon Muhammad ﷺ|100
+لَا إِلٰهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ|تیرے سوا کوئی معبود نہیں، تو پاک ہے، بے شک میں ظالموں میں سے تھا|None has the right to be worshipped but You, glory be to You, I was among the wrongdoers|100|1
+لَا إِلٰهَ إِلَّا اللّٰهُ وَحْدَهُ لَا شَرِيكَ لَهُ|اللہ کے سوا کوئی معبود نہیں، وہ اکیلا ہے، اس کا کوئی شریک نہیں|There is no god but Allah alone, with no partner|100
+يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ|اے زندہ، اے قائم! تیری رحمت کے وسیلے سے فریاد کرتا ہوں|O Ever-Living, O Sustainer, in Your mercy I seek help|100
+رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ|اے ہمارے رب! ہمیں دنیا اور آخرت میں بھلائی دے اور آگ کے عذاب سے بچا|Our Lord, give us good in this world and the next, and protect us from the Fire|33
+اَللّٰهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي|اے اللہ! تو معاف کرنے والا ہے، معافی کو پسند کرتا ہے، مجھے معاف فرما|O Allah, You are Pardoning and love to pardon, so pardon me|33|1
+رَبِّ زِدْنِي عِلْمًا|اے میرے رب! میرے علم میں اضافہ فرما|My Lord, increase me in knowledge|33
+رَبِّ اشْرَحْ لِي صَدْرِي وَيَسِّرْ لِي أَمْرِي|اے میرے رب! میرا سینہ کھول دے اور میرا کام آسان کر دے|My Lord, expand my chest and ease my task for me|33
+يَا اللّٰهُ|اے اللہ|O Allah|100
+يَا رَحْمٰنُ يَا رَحِيمُ|اے بہت مہربان، اے رحم کرنے والے|O Most Gracious, O Most Merciful|100
+يَا غَفُورُ يَا رَحِيمُ|اے بخشنے والے، اے رحم کرنے والے|O Forgiving, O Merciful|100|1
+مَا شَاءَ اللّٰهُ لَا قُوَّةَ إِلَّا بِاللّٰهِ|جو اللہ چاہے، قوت صرف اللہ کی طرف سے ہے|As Allah wills, there is no strength except through Allah|33
+اَلْحَمْدُ لِلّٰهِ رَبِّ الْعَالَمِينَ|تمام تعریفیں اللہ کے لیے جو سارے جہانوں کا رب ہے|All praise to Allah, Lord of the worlds|100
+سُبْحَانَ اللّٰهِ وَالْحَمْدُ لِلّٰهِ وَلَا إِلٰهَ إِلَّا اللّٰهُ وَاللّٰهُ أَكْبَرُ|اللہ پاک ہے، تمام تعریفیں اللہ کی، اس کے سوا کوئی معبود نہیں، اللہ سب سے بڑا ہے|Glory be to Allah, praise be to Allah, none is worthy of worship but Allah, Allah is the Greatest|100
+اَللّٰهُمَّ اغْفِرْ لِلْمُؤْمِنِينَ وَالْمُؤْمِنَاتِ|اے اللہ! مومن مردوں اور عورتوں کو بخش دے|O Allah, forgive the believing men and women|100|1
+رَضِيتُ بِاللّٰهِ رَبًّا وَبِالْإِسْلَامِ دِينًا وَبِمُحَمَّدٍ نَبِيًّا|میں اللہ کے رب، اسلام کے دین اور محمد ﷺ کے نبی ہونے پر راضی ہوں|I am pleased with Allah as Lord, Islam as religion and Muhammad ﷺ as Prophet|33
+يَا مُقَلِّبَ الْقُلُوبِ ثَبِّتْ قَلْبِي عَلٰى دِينِكَ|اے دلوں کو پھیرنے والے! میرے دل کو اپنے دین پر ثابت رکھ|O Turner of hearts, keep my heart firm on Your religion|33|1`;
+const N="الرحمن:The Most Gracious;الرحيم:The Most Merciful;الملك:The King;القدوس:The Most Holy;السلام:The Source of Peace;المؤمن:The Granter of Security;المهيمن:The Guardian;العزيز:The Almighty;الجبار:The Compeller;المتكبر:The Supreme;الخالق:The Creator;البارئ:The Originator;المصور:The Fashioner;الغفار:The Constant Forgiver;القهار:The Subduer;الوهاب:The Bestower;الرزاق:The Provider;الفتاح:The Opener;العليم:The All-Knowing;القابض:The Withholder;الباسط:The Extender;الخافض:The Abaser;الرافع:The Exalter;المعز:The Honorer;المذل:The Humiliator;السميع:The All-Hearing;البصير:The All-Seeing;الحكم:The Judge;العدل:The Just;اللطيف:The Subtle;الخبير:The All-Aware;الحليم:The Forbearing;العظيم:The Magnificent;الغفور:The Forgiving;الشكور:The Appreciative;العلي:The Most High;الكبير:The Great;الحفيظ:The Preserver;المقيت:The Nourisher;الحسيب:The Reckoner;الجليل:The Majestic;الكريم:The Generous;الرقيب:The Watchful;المجيب:The Responsive;الواسع:The Vast;الحكيم:The Wise;الودود:The Loving;المجيد:The Glorious;الباعث:The Resurrector;الشهيد:The Witness;الحق:The Truth;الوكيل:The Trustee;القوي:The Strong;المتين:The Firm;الولي:The Protecting Friend;الحميد:The Praiseworthy;المحصي:The Accounter;المبدئ:The Originator of all;المعيد:The Restorer;المحيي:The Giver of Life;المميت:The Bringer of Death;الحي:The Ever-Living;القيوم:The Self-Subsisting;الواجد:The Finder;الماجد:The Noble;الواحد:The One;الأحد:The Unique;الصمد:The Eternal;القادر:The Able;المقتدر:The Powerful;المقدم:The Expediter;المؤخر:The Delayer;الأول:The First;الآخر:The Last;الظاهر:The Manifest;الباطن:The Hidden;الوالي:The Governor;المتعالي:The Self-Exalted;البر:The Source of Goodness;التواب:The Acceptor of Repentance;المنتقم:The Avenger;العفو:The Pardoner;الرؤوف:The Compassionate;مالك الملك:Master of the Kingdom;ذو الجلال والإكرام:Lord of Majesty and Generosity;المقسط:The Equitable;الجامع:The Gatherer;الغني:The Self-Sufficient;المغني:The Enricher;المانع:The Preventer;الضار:The Distresser;النافع:The Benefactor;النور:The Light;الهادي:The Guide;البديع:The Incomparable;الباقي:The Everlasting;الوارث:The Inheritor;الرشيد:The Guide to the Right Path;الصبور:The Patient";
+const B=R.split("\n").map(r=>{const[a,u,e,t,h]=r.split("|");return{a,u,e,t:+t,h:+h||0}}).concat(N.split(";").map(x=>{const[a,e]=x.split(":");return{a:"يا "+a,u:"",e:e+" — Name of Allah",t:100,h:0}})).map((z,k)=>(z.id="b"+k,z));
+let Z=[];function build(){Z=B.filter(z=>!S.del.includes(z.id)).concat(S.cz)}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const BG=["linear-gradient(#050816,#0f2a2a 70%,#0b1a12)","linear-gradient(#2b1b4a,#e58a6a 55%,#f6c98a)","linear-gradient(#5bb3e8,#bfe8ff 65%,#cdeccf)","linear-gradient(#1a0f0a,#6b2e1a 60%,#c9803a)","radial-gradient(ellipse at 50% 55%,#10201a,#07090d 70%)"];
+const BN=[["Night","رات"],["Dawn","فجر"],["Day","دن"],["Sunset","شام"],["Forest","جنگل"]];
+/* BOTTOM OFFERS: managed remotely. Set AD.project to your Firebase project ID; src/admin edits the ads in Firestore.
+   AD.list is the fallback shown when offline or before the first load. */
+const AD={on:true,project:"digital-tasbih-cda0f",secs:8,
+list:[{tag:"Special offer",text:"Your special offer appears here",textUr:"آپ کی خصوصی پیشکش یہاں نظر آئے گی",btn:"",btnUr:"",link:""}]};
+let ADS=AD.list.slice(),adI=0;
+const adOk=a=>a&&a.active!==false&&!(a.end&&a.end<new Date().toISOString().slice(0,10));
+const adLink=u=>/^https?:\/\//i.test(u||"");
+const imgOk=u=>/^(data:image\/(png|jpe?g|webp|gif);base64,|https:\/\/)/i.test(u||"");
+function useAds(l){ADS=l.filter(adOk);adI=0;drawAd();if(!$("pg").hidden)drawOffers()}
+async function loadAds(){
+ try{const c=localStorage.getItem("tasbihAds");if(c)useAds(JSON.parse(c))}catch(e){}
+ if(!AD.project)return;
+ try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),8000);
+  const r=await fetch(`https://firestore.googleapis.com/v1/projects/${AD.project}/databases/(default)/documents/ads?pageSize=100`,{signal:ctl.signal,cache:"no-store"});clearTimeout(to);
+  if(!r.ok)return;const j=await r.json(),l=(j.documents||[]).map(d=>{const o={};for(const k in d.fields){const v=d.fields[k];o[k]=v.stringValue!==undefined?v.stringValue:v.booleanValue!==undefined?v.booleanValue:v.integerValue!==undefined?+v.integerValue:v.doubleValue!==undefined?v.doubleValue:""}return o});
+  l.sort((x,y)=>(x.order||0)-(y.order||0));useAds(l);try{localStorage.setItem("tasbihAds",JSON.stringify(l))}catch(e){}
+ }catch(e){}}
+function drawAd(){const a=$("ad");if(!AD.on||!ADS.length){a.hidden=true;return}a.hidden=false;
+ const x=ADS[adI%ADS.length],ur=S.lang==2,key=JSON.stringify([adI,S.lang,x.tag,x.text,x.textUr,x.img?x.img.length:0]);
+ if(a.dataset.k===key)return;a.dataset.k=key;
+ a.innerHTML=(imgOk(x.img)?`<img class="th" alt="" src="${esc(x.img)}">`:"")+`<span class="tg">${esc(ur?"خصوصی پیشکش":(x.tag||"Special offer"))}</span><span class="tx">${esc(ur&&x.textUr?x.textUr:x.text||"")}</span><span class="bt">${ur?"سب دیکھیں":"See all"} ›</span>`;
+ a.setAttribute("role","button");a.tabIndex=0}
+function openOffers(){drawOffers();$("pg").hidden=false;$("pgl").scrollTop=0;try{history.pushState({o:1},"")}catch(e){}}
+function closeOffers(){$("pg").hidden=true}
+function drawOffers(){const ur=S.lang==2,l=$("pgl");l.innerHTML="";$("pgt").textContent=(ur?"خصوصی پیشکشیں":"Special offers")+" · "+ADS.length;$("pgb").textContent=ur?"واپس ›":"‹ Back";
+ if(!ADS.length){const p=document.createElement("p");p.className="empty";p.textContent=ur?"ابھی کوئی پیشکش نہیں":"No offers right now";l.appendChild(p);return}
+ ADS.forEach(x=>{const c=document.createElement("div");c.className="oc";
+  if(imgOk(x.img)){const im=document.createElement("img");im.className="oi";im.alt="";im.src=x.img;c.appendChild(im)}
+  const t=document.createElement("span");t.className="tg";t.textContent=ur?"خصوصی پیشکش":(x.tag||"Special offer");c.appendChild(t);
+  if(x.text&&!(ur&&x.textUr)){const p=document.createElement("p");p.className="o1";p.textContent=x.text;c.appendChild(p)}
+  if(x.textUr&&(S.lang!=1||!x.text)){const p=document.createElement("p");p.className="o2";p.textContent=x.textUr;c.appendChild(p)}
+  if(x.end){const p=document.createElement("p");p.className="od";p.textContent=(ur?"آخری تاریخ: ":"Valid until ")+x.end;c.appendChild(p)}
+  if(adLink(x.link)){const k=document.createElement("a");k.className="ob";k.href=x.link;k.target="_blank";k.rel="noopener";k.textContent=(ur&&x.btnUr?x.btnUr:x.btn)||(ur?"کھولیں":"Open");c.appendChild(k)}
+  l.appendChild(c)})}
+setInterval(()=>{if(ADS.length>1){adI++;drawAd()}},AD.secs*1000);
+const FC=["#ff8fab","#ffd166","#f4a8ff","#ff9b6a","#a5d8ff","#ffffff","#ff6b81","#c77dff"];
+const LANGS=["EN + اردو","English","اردو"];
+let S={i:0,count:0,target:33,rounds:0,lang:0,v:0,bg:0,cz:[],del:[]};
+const $=id=>document.getElementById(id);
+try{const r=localStorage.getItem("tasbih3");if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+build();if(!Z[S.i])S.i=0;
+const save=()=>{try{localStorage.setItem("tasbih3",JSON.stringify(S))}catch(e){}};
+const T=(e,u)=>S.lang==2?u:e;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function head(c,n){let p="";for(let k=0;k<n;k++)p+=`<ellipse cx="20" cy="9" rx="${n>6?4:5.5}" ry="9" fill="${c}" transform="rotate(${k*360/n} 20 20)"/>`;return p+`<circle cx="20" cy="20" r="5" fill="#ffd166"/>`}
+function kind(K,c,n){
+ let p="";
+ if(K==0){for(let k=0;k<12;k++)p+=`<ellipse cx="20" cy="10" rx="3" ry="8.5" fill="#fff" transform="rotate(${k*30} 20 20)"/>`;return p+`<circle cx="20" cy="20" r="4.6" fill="#f7c948"/>`}
+ if(K==1){for(let k=0;k<14;k++)p+=`<ellipse cx="20" cy="10" rx="2.8" ry="8" fill="#f7b500" transform="rotate(${k*360/14} 20 20)"/>`;return p+`<circle cx="20" cy="20" r="7" fill="#5a3a1a"/><circle cx="20" cy="20" r="4" fill="#3b2410"/>`}
+ if(K==2){for(let k=0;k<5;k++)p+=`<ellipse cx="20" cy="11" rx="8" ry="9" fill="#e63946" transform="rotate(${k*72} 20 20)"/>`;return p+`<circle cx="20" cy="20" r="3.5" fill="#2b1a1a"/>`}
+ if(K==3)return `<path d="M9 8Q9 32 20 34Q31 32 31 8Q26 17 20 6Q14 17 9 8Z" fill="${c}"/><path d="M15 12Q20 32 20 34Q14 30 15 12Z" fill="#0003"/>`;
+ for(let k=0;k<6;k++)p+=`<ellipse cx="${k%2?24:16}" cy="${6+k*5}" rx="3.4" ry="4.6" fill="${k%2?"#9d7bd8":"#b79af0"}"/>`;return p
+}
+function bfly(W,H){const b=document.createElement("div"),c=FC[Math.floor(rnd(0,FC.length))];b.className="bf";b.style.cssText=`top:${rnd(H*.15,H*.55)}px;--w:${W}px;--d:${rnd(8,13)}s`;b.innerHTML=`<svg viewBox="0 0 26 20" width="26" height="20"><ellipse cx="8" cy="7" rx="7" ry="6" fill="${c}"/><ellipse cx="18" cy="7" rx="7" ry="6" fill="${c}"/><ellipse cx="9" cy="14" rx="4.5" ry="4" fill="#ffd166"/><ellipse cx="17" cy="14" rx="4.5" ry="4" fill="#ffd166"/><rect x="12.4" y="3" width="1.4" height="14" rx=".7" fill="#222"/></svg>`;$("flowers").appendChild(b);setTimeout(()=>b.remove(),14000)}
+function grass(){let p="";for(let k=0;k<110;k++){const x=rnd(0,300),h=rnd(6,22),l=rnd(-5,5);p+=`<path d="M${x} 30Q${x+l/2} ${30-h/2} ${x+l} ${30-h}" stroke="${["#3f9a55","#2f7d46","#58b86c","#256b3b"][k%4]}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`}$("ground").innerHTML=`<svg viewBox="0 0 300 30" preserveAspectRatio="none" style="position:absolute;left:0;bottom:99%;width:100%;height:34px;overflow:visible">${p}</svg>`}
+function addF(){
+  const box=$("flowers"),W=box.clientWidth,H=box.clientHeight,c=FC[Math.floor(rnd(0,FC.length))],n=Math.floor(rnd(5,9)),d=document.createElement("div");
+  if(S.v){
+    const a=rnd(0,6.28),s=rnd(.6,1.5);d.className="fl";
+    d.style.cssText=`left:${W/2+Math.cos(a)*rnd(W*.2,W*.46)-17*s}px;top:${H/2+Math.sin(a)*rnd(H*.22,H*.44)-17*s}px;width:${34*s}px;height:${34*s}px`;
+    d.innerHTML=`<svg viewBox="0 0 40 40">${head(c,n)}</svg>`;
+  }else{
+    const K=Math.floor(rnd(0,5)),s=rnd(.8,1.7),l=rnd(-12,12);d.className="gf";if(S.count%7==0)bfly(W,H);
+    d.style.cssText=`bottom:${rnd(3,9)}%;left:${rnd(2,92)}%;width:${40*s}px;height:${120*s}px;animation-delay:${-rnd(0,4)}s;animation-duration:${rnd(3,5)}s`;
+    d.innerHTML=`<svg viewBox="0 0 40 120" width="100%" height="100%"><path class="st" d="M20 120Q${20+l} 70 20 26" stroke="#3e9b5a" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse class="lf" cx="30" cy="90" rx="9" ry="4" fill="#4cb26b" transform="rotate(-30 30 90)"/><ellipse class="lf" cx="10" cy="72" rx="9" ry="4" fill="#3e9b5a" transform="rotate(30 10 72)"/><g class="hd" transform="translate(0,6)">${kind(K,c,n)}</g></svg>`;
+  }
+  box.appendChild(d);while(box.children.length>70)box.removeChild(box.firstChild);
+}
+function rebuild(){$("flowers").innerHTML="";for(let k=0;k<Math.min(S.count,45);k++)addF()}
+function render(){
+  const z=Z[S.i],p=Math.min(S.count/S.target,1);
+  $("stage").style.background=BG[S.bg];
+  $("heart").style.display=S.v?"":"none";$("ground").style.display=S.v?"none":"";
+  $("ar").textContent=z.a;$("ur").textContent=z.u;$("en").textContent=z.e;
+  $("ur").style.display=S.lang==1||!z.u?"none":"";$("en").style.display=S.lang==2&&z.u?"none":"";
+  $("cnt").textContent=S.count;
+  $("tgt").textContent=T("Target ","ہدف ")+S.target+(S.rounds?T("  ·  Rounds ","  ·  دور ")+S.rounds:"");
+  $("fill").setAttribute("y",90-80*p);
+  $("heart").style.filter=`drop-shadow(0 0 ${6+p*26}px rgba(127,227,181,${.1+p*.7}))`;
+  $("pct").textContent=Math.round(p*100)+"%";drawAd();
+  $("purL").textContent=S.v?T("Purity","پاکیزگی"):T("Garden","باغ");
+  $("lang").textContent=LANGS[S.lang];$("scene").textContent=S.v?T("Heart","دل"):T("Garden","باغ");
+  $("bgb").textContent=BN[S.bg][S.lang==2?1:0];
+  $("edit").textContent=T("Edit","ترمیم");$("rst").textContent=T("Reset","صفر");$("tap").textContent=T("Tap","گنیں");
+  $("eh").textContent=T("Set target","ہدف مقرر کریں");$("addb").textContent=T("+ Add zikr","+ نیا ذکر");$("rest").textContent=T("Restore deleted","حذف شدہ بحال");$("ah").textContent=T("Add new zikr","نیا ذکر شامل کریں");$("asave").textContent=T("Save zikr","ذکر محفوظ کریں");$("fhl").textContent=T("Use heart scene (for istighfar)","دل کا منظر (استغفار کے لیے)");$("save").textContent=T("Save","محفوظ کریں");
+  $("libb").textContent=T("Azkar library","اذکار")+" · "+Z.length;$("lh").textContent=T("Azkar and 99 Names","اذکار اور اسماء الحسنیٰ");
+  document.querySelectorAll(".it").forEach(b=>b.classList.toggle("on",+b.dataset.i==S.i));
+}
+function tap(){
+  S.count++;addF();
+  const st=$("stage");st.classList.add("pulse");setTimeout(()=>st.classList.remove("pulse"),120);
+  try{navigator.vibrate&&navigator.vibrate(S.count>=S.target?[60,40,60]:10)}catch(e){}
+  if(S.count>=S.target){
+    S.rounds++;S.count=0;const t=$("toast");t.textContent=T("MashaAllah! Round complete","ماشاءاللہ! دور مکمل");
+    t.classList.remove("show");void t.offsetWidth;t.classList.add("show");
+    render();$("fill").setAttribute("y",10);$("pct").textContent="100%";
+    setTimeout(()=>{rebuild();render()},1600);
+  }else render();
+  save();
+}
+function pick(i){S.i=(i+Z.length)%Z.length;const z=Z[S.i];S.count=0;S.rounds=0;S.target=z.t;S.v=z.h;rebuild();save();render()}
+const list=$("list");
+function drawList(){list.innerHTML="";Z.forEach((z,k)=>{const w=document.createElement("div");w.className="row";w.dataset.s=(z.a+" "+z.e+" "+z.u).toLowerCase();const b=document.createElement("button");b.className="it";b.dataset.i=k;b.innerHTML=`<div class="n">${k+1}</div><div class="a">${esc(z.a)}</div><div class="e">${esc(z.e)}</div>`;b.onclick=()=>{pick(k);$("sh2").classList.remove("show")};const x=document.createElement("button");x.className="del";x.textContent="✕";x.setAttribute("aria-label","Delete");x.onclick=()=>del(k);w.append(b,x);list.appendChild(w)});$("q").oninput()}
+function del(k){const x=list.children[k].querySelector(".del");if(x.dataset.c!=="1"){x.dataset.c="1";x.textContent=T("Delete?","حذف؟");x.classList.add("arm");setTimeout(()=>{x.dataset.c="";x.textContent="✕";x.classList.remove("arm")},2500);return}
+ if(Z.length<2)return;const z=Z[k],cur=Z[S.i].id;if(z.id[0]=="c")S.cz=S.cz.filter(c=>c.id!=z.id);else S.del.push(z.id);build();S.i=Math.max(0,Z.findIndex(y=>y.id==cur));if(cur==z.id)pick(Math.min(k,Z.length-1));else save();drawList();render()}
+$("q").oninput=()=>{const v=$("q").value.toLowerCase().trim();list.querySelectorAll(".row").forEach(b=>b.style.display=!v||b.dataset.s.includes(v)?"":"none")};
+$("addb").onclick=()=>{["fa","fu","fe","ft"].forEach(i=>$(i).value="");$("fh").checked=false;$("sh2").classList.remove("show");$("sh3").classList.add("show")};
+$("asave").onclick=()=>{const a=$("fa").value.trim(),u=$("fu").value.trim(),e=$("fe").value.trim();if(!a&&!u&&!e){$("fa").focus();return}const t=parseInt($("ft").value,10);S.cz.push({id:"c"+Date.now(),a:a||e||u,u,e,t:t>0?Math.min(t,100000):33,h:$("fh").checked?1:0});build();$("sh3").classList.remove("show");drawList();pick(Z.length-1)};
+$("rest").onclick=()=>{S.del=[];const cur=Z[S.i].id;build();S.i=Math.max(0,Z.findIndex(y=>y.id==cur));save();drawList();render()};
+$("libb").onclick=()=>{$("sh2").classList.add("show");const o=list.querySelector(".on");o&&o.scrollIntoView({block:"center"})};
+document.querySelector(".app").addEventListener("click",e=>{if(e.target.closest("button:not(.tap),input,.side,.ad"))return;tap()});
+$("prev").onclick=()=>pick(S.i-1);$("next").onclick=()=>pick(S.i+1);
+$("rst").onclick=()=>{S.count=0;S.rounds=0;rebuild();save();render()};
+$("lang").onclick=()=>{S.lang=(S.lang+1)%3;save();render()};
+$("scene").onclick=()=>{S.v=S.v?0:1;rebuild();save();render()};
+$("bgb").onclick=()=>{S.bg=(S.bg+1)%BG.length;save();render()};
+const PRE=[33,100,500,1000];let sel=S.target;
+function drawPre(){$("pre").innerHTML="";PRE.forEach(n=>{const b=document.createElement("button");b.textContent=n;b.className=n==sel?"on":"";b.onclick=()=>{sel=n;$("cust").value="";drawPre()};$("pre").appendChild(b)})}
+$("edit").onclick=()=>{sel=S.target;drawPre();$("cust").value=PRE.includes(S.target)?"":S.target;$("sh1").classList.add("show")};
+$("save").onclick=()=>{const v=parseInt($("cust").value,10),n=v>0?Math.min(v,100000):sel;S.target=n;S.count=Math.min(S.count,n-1);save();$("sh1").classList.remove("show");render()};
+["sh1","sh2","sh3"].forEach(id=>$(id).onclick=e=>{if(e.target.id==id)$(id).classList.remove("show")});
+document.addEventListener("keydown",e=>{if(e.code=="Space"&&$("pg").hidden&&!document.querySelector(".sheet.show")){e.preventDefault();tap()}});
+$("ad").onclick=openOffers;$("ad").onkeydown=e=>{if(e.key=="Enter")openOffers()};
+$("pgb").onclick=()=>{closeOffers();if(history.state&&history.state.o)history.back()};
+window.addEventListener("popstate",closeOffers);
+grass();drawList();render();rebuild();loadAds();
+</script>
+</body>
+</html>
